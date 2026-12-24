@@ -1,30 +1,28 @@
 # Repository Guidelines
 
-## Project Structure
+## Structure and Style
 
-Davai Razom is a single-module Spring Boot application targeting Java 25. Keep application code under `src/main/java/ua/davairazom/`, alongside the entry point `DavaiRazomApplication`. Mirror this package structure in `src/test/java/`.
+Davai Razom uses Java 25 and Spring Boot. Group code by feature under `src/main/java/ua/davairazom/`. Mirror packages in `src/test/java/`. Under `src/main/resources/`, keep settings in `application.yaml`, assets in `static/`, views in `templates/`, and Flyway migrations in `db/migration/`. Never edit applied migrations. Add the next version, e.g. `V1__create_events.sql`.
 
-Under `src/main/resources/`, use `application.yaml` for shared settings, `static/` for public assets, and `templates/` for views. Put Flyway SQL migrations in `db/migration/`. Use the next available version and a descriptive name such as `V1__create_events.sql`. Add a new migration for changes to an existing database schema.
+Indent Java and Gradle with tabs and YAML with two spaces. Use PascalCase classes, lowerCamelCase methods and fields, lowercase packages, and opening braces on the declaration line.
 
-## Build and Local Development
+Use constructor injection and Java records for REST DTOs. Keep JPA entities internal. Prefer simple solutions, remove duplication, and avoid speculative abstractions. Justify new dependencies. Confirm significant architectural decisions and clarify missing business requirements before implementation.
 
-Use the Gradle wrapper from the project root. Start Docker or another Testcontainers-compatible runtime before running the full test suite or build.
+## Local Development and Tests
 
-- `./gradlew bootTestRun` starts the application through `TestDavaiRazomApplication` with a disposable PostgreSQL container.
-- `./gradlew bootRun` starts the application with your configured database. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` in your environment. Keep credentials out of version control.
-- `./gradlew test` runs the JUnit Platform suite.
-- `./gradlew build` compiles the application, runs checks, and writes JARs to `build/libs/`.
+Run the Gradle wrapper from the project root with Docker running for Testcontainers.
 
-## Coding Style
+- `./gradlew bootTestRun` starts with disposable PostgreSQL.
+- `./gradlew bootRun` uses your database. Set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` outside Git.
+- `./gradlew test --tests '*ApplicationTests'` runs matching JUnit Jupiter tests.
 
-Follow the existing Java and Gradle files. Indent with tabs and place opening braces on the declaration line. Use two spaces per YAML level. Use PascalCase for Java classes, lowerCamelCase for methods and fields, and lowercase package names. No formatter or linter is configured in `build.gradle`.
+Name classes `*Tests` and methods by behavior, e.g. `rejectsMissingTitle`. Cover success, edge cases, and failures. Import `TestcontainersConfiguration` for PostgreSQL integration tests. Never remove tests to make a build pass.
 
-## Testing
+## Ticket and Git Workflow
 
-Use JUnit Jupiter and name test classes `*Tests`. Give test methods descriptive names such as `rejectsMissingTitle`. For full Spring Boot tests that need PostgreSQL, follow `DavaiRazomApplicationTests` and import `TestcontainersConfiguration` with `@Import`.
-
-Run a single class with `./gradlew test --tests 'ua.davairazom.DavaiRazomApplicationTests'`. Cover changed behavior and failure cases. The build sets no minimum coverage percentage.
-
-## Commits and Pull Requests
-
-Use short, imperative commit subjects such as `Validate event titles`. Keep each commit focused on one change. In pull requests, explain the behavior change, link relevant issues, list checks run, and highlight any migration or configuration steps.
+1. Read the Notion ticket, linked documents, and dependencies. Move it from Backlog to In Progress.
+2. Before coding, run `git fetch origin` and create a fresh branch, e.g. `git switch --no-track -c feature/DR-002-event-persistence origin/main`. Use `feature/`, `fix/`, or `refactor/`. Keep unrelated changes separate.
+3. Make focused Conventional Commits, e.g. `feat(DR-002): persist events`. Sync with `git fetch origin` then `git rebase origin/main`. Never create merge commits or push directly to main.
+4. Review the diff and run `./gradlew clean build`. Push the branch. After rebasing your published personal branch, verify remote changes before using `--force-with-lease`. Never force-push shared branches.
+5. Open one PR per ticket targeting main. Link the ticket, describe behavior, checks, migrations, configuration, risks, and technical debt. Link the PR in Notion and select Code Review when available.
+6. Require passing CI and explicit developer approval before using **Rebase and merge**. Mark acceptance criteria verified against evidence and set Completed only after integration.
