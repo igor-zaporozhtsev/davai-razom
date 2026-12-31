@@ -1,3 +1,6 @@
 spring:
   application:
     name: davai-razom
+  jpa:
+    hibernate:
+      ddl-auto: validate
