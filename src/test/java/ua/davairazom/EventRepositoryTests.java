@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-@Transactional
+@Transactional // Spring rolls back database changes after each test to keep tests isolated.
 class EventRepositoryTests {
 
 	@Autowired
